@@ -13,8 +13,12 @@ on:
       - unlabeled
       - ready_for_review
 
+permissions: {}
+
 jobs:
   automerge:
+    timeout-minutes: 7
+    permissions: {}
     runs-on: ubuntu-latest
     steps:
       - uses: reitermarkus/automerge@634d0a4b51134c163eee182ac9aa79133eb33e8d # v2.8.0

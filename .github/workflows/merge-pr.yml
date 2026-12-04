@@ -21,6 +21,10 @@ jobs:
     permissions: {}
     runs-on: ubuntu-latest
     steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
       - uses: reitermarkus/automerge@634d0a4b51134c163eee182ac9aa79133eb33e8d # v2.8.0
         with:
           token: ${{ secrets.GH_TOKEN }}

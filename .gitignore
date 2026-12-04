@@ -121,6 +121,15 @@ web_modules/
 .env.test.local
 .env.production.local
 .env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials.json
+service-account*.json
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

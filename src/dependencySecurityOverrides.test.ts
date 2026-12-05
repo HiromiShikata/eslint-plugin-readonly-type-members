@@ -248,3 +248,61 @@ describe('dependencySecurityOverrides brace-expansion GHSA-6j4f-fj2g-mc7p GHSA-q
     },
   );
 });
+
+const MINIMUM_MINIMATCH_VERSION_FOR_MAJOR_11 = '11.0.10';
+
+type MinimatchLockEntry = {
+  key: string;
+  version: string;
+};
+
+const getMinimatchMajor11LockEntries = (
+  packageLockJson: unknown,
+): MinimatchLockEntry[] => {
+  if (!isRecord(packageLockJson)) {
+    throw new Error('package-lock.json root is not a JSON object');
+  }
+  const packagesValue = packageLockJson.packages;
+  if (!isRecord(packagesValue)) {
+    throw new Error('package-lock.json has no "packages" object');
+  }
+  return Object.keys(packagesValue)
+    .filter(
+      (key) =>
+        key === 'node_modules/minimatch' ||
+        key.endsWith('/node_modules/minimatch'),
+    )
+    .map((key) => {
+      const entryValue = packagesValue[key];
+      if (!isRecord(entryValue)) {
+        throw new Error(`minimatch lockfile entry "${key}" is not an object`);
+      }
+      return { key, version: getStringProperty(entryValue, 'version') };
+    })
+    .filter(({ version }) => parseVersionComponents(version)[0] === 11);
+};
+
+describe('dependencySecurityOverrides minimatch GHSA-3924-r96c-gp9w', () => {
+  const packageLockJson: unknown = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'),
+  );
+
+  const minimatchMajor11LockEntries =
+    getMinimatchMajor11LockEntries(packageLockJson);
+
+  test('package-lock.json contains at least one minimatch 11.x entry', () => {
+    expect(minimatchMajor11LockEntries.length).toBeGreaterThan(0);
+  });
+
+  it.each(minimatchMajor11LockEntries)(
+    'resolved minimatch entry at $key ($version) is at least 11.0.10',
+    ({ version }) => {
+      expect(
+        isVersionAtLeastMinimum(
+          version,
+          MINIMUM_MINIMATCH_VERSION_FOR_MAJOR_11,
+        ),
+      ).toBe(true);
+    },
+  );
+});

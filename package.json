@@ -39,26 +39,26 @@
     "@jest/reporters": {
       "glob": {
         ".": "^14.0.6",
-        "minimatch": "11.0.9"
+        "minimatch": "11.0.10"
       }
     },
     "jest-config": {
       "glob": {
         ".": "^14.0.6",
-        "minimatch": "11.0.9"
+        "minimatch": "11.0.10"
       }
     },
     "jest-runtime": {
       "glob": {
         ".": "^14.0.6",
-        "minimatch": "11.0.9"
+        "minimatch": "11.0.10"
       }
     },
     "test-exclude": {
-      "minimatch": "11.0.9",
+      "minimatch": "11.0.10",
       "glob": {
         ".": "^14.0.6",
-        "minimatch": "11.0.9"
+        "minimatch": "11.0.10"
       }
     }
   },

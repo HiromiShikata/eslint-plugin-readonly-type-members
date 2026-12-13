@@ -35,29 +35,29 @@
   "homepage": "https://github.com/HiromiShikata/template-typescript#readme",
   "overrides": {
     "handlebars": "^4.7.10",
-    "cross-spawn": "^7.1.0",
+    "cross-spawn": "^8.0.0",
     "@jest/reporters": {
       "glob": {
-        ".": "^14.0.6",
+        ".": "^15.0.0",
         "minimatch": "11.0.10"
       }
     },
     "jest-config": {
       "glob": {
-        ".": "^14.0.6",
+        ".": "^15.0.0",
         "minimatch": "11.0.10"
       }
     },
     "jest-runtime": {
       "glob": {
-        ".": "^14.0.6",
+        ".": "^15.0.0",
         "minimatch": "11.0.10"
       }
     },
     "test-exclude": {
       "minimatch": "11.0.10",
       "glob": {
-        ".": "^14.0.6",
+        ".": "^15.0.0",
         "minimatch": "11.0.10"
       }
     },
@@ -65,7 +65,7 @@
       "rimraf": {
         ".": "^6.1.4",
         "glob": {
-          ".": "14.0.6",
+          ".": "15.0.0",
           "minimatch": "11.0.10"
         }
       }
@@ -84,7 +84,7 @@
     "jest": "^30.5.2",
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "semantic-release": "25.0.9",
     "ts-jest": "^29.4.15",
     "typescript": "^6.0.3"

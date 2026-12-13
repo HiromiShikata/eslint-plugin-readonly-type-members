@@ -4,7 +4,7 @@ executors:
   node:
     resource_class: small
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.14.0
 jobs:
   build-lint-test:
     executor: node

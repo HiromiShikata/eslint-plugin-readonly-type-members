@@ -76,9 +76,7 @@ const runCapturing = (command, cwd) => {
     const stdout = error.stdout ? error.stdout.toString() : '';
     const stderr = error.stderr ? error.stderr.toString() : '';
     const status =
-      typeof error.status === 'number' && error.status !== 0
-        ? error.status
-        : 1;
+      typeof error.status === 'number' && error.status !== 0 ? error.status : 1;
     return { status, output: `${stdout}\n${stderr}`, error };
   }
 };

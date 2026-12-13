@@ -306,3 +306,75 @@ describe('dependencySecurityOverrides minimatch GHSA-3924-r96c-gp9w', () => {
     },
   );
 });
+
+const CROSS_SPAWN_REQUIRED_MAJOR_VERSION = 7;
+
+type CrossSpawnLockEntry = {
+  key: string;
+  version: string;
+};
+
+const getCrossSpawnLockEntries = (
+  packageLockJson: unknown,
+): CrossSpawnLockEntry[] => {
+  if (!isRecord(packageLockJson)) {
+    throw new Error('package-lock.json root is not a JSON object');
+  }
+  const packagesValue = packageLockJson.packages;
+  if (!isRecord(packagesValue)) {
+    throw new Error('package-lock.json has no "packages" object');
+  }
+  return Object.keys(packagesValue)
+    .filter(
+      (key) =>
+        key === 'node_modules/cross-spawn' ||
+        key.endsWith('/node_modules/cross-spawn'),
+    )
+    .map((key) => {
+      const entryValue = packagesValue[key];
+      if (!isRecord(entryValue)) {
+        throw new Error(`cross-spawn lockfile entry "${key}" is not an object`);
+      }
+      return { key, version: getStringProperty(entryValue, 'version') };
+    });
+};
+
+const getCrossSpawnOverrideRange = (packageJson: unknown): string => {
+  if (!isRecord(packageJson)) {
+    throw new Error('package.json root is not a JSON object');
+  }
+  const overridesValue = packageJson.overrides;
+  if (!isRecord(overridesValue)) {
+    throw new Error('package.json has no "overrides" object');
+  }
+  return getStringProperty(overridesValue, 'cross-spawn');
+};
+
+describe('dependencySecurityOverrides cross-spawn pinned to major 7 (cross-spawn 8 has no default export; semantic-release execa 9 default-imports it)', () => {
+  const packageJson: unknown = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'),
+  );
+  const packageLockJson: unknown = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'),
+  );
+
+  const crossSpawnLockEntries = getCrossSpawnLockEntries(packageLockJson);
+
+  test('package.json overrides cross-spawn to a range whose major is 7', () => {
+    const range = getCrossSpawnOverrideRange(packageJson);
+    const [major] = parseVersionComponents(stripRangeOperatorPrefix(range));
+    expect(major).toBe(CROSS_SPAWN_REQUIRED_MAJOR_VERSION);
+  });
+
+  test('package-lock.json contains at least one cross-spawn entry', () => {
+    expect(crossSpawnLockEntries.length).toBeGreaterThan(0);
+  });
+
+  it.each(crossSpawnLockEntries)(
+    'resolved cross-spawn entry at $key ($version) is major 7',
+    ({ version }) => {
+      const [major] = parseVersionComponents(version);
+      expect(major).toBe(CROSS_SPAWN_REQUIRED_MAJOR_VERSION);
+    },
+  );
+});

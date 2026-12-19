@@ -13,13 +13,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HiromiShikata/template-typescript.git"
+    "url": "git+https://github.com/HiromiShikata/eslint-plugin-readonly-type-members.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/HiromiShikata/template-typescript/issues"
+    "url": "https://github.com/HiromiShikata/eslint-plugin-readonly-type-members/issues"
   },
   "release": {
     "plugins": [
@@ -38,7 +38,7 @@
       "main"
     ]
   },
-  "homepage": "https://github.com/HiromiShikata/template-typescript#readme",
+  "homepage": "https://github.com/HiromiShikata/eslint-plugin-readonly-type-members#readme",
   "overrides": {
     "handlebars": "^4.7.10",
     "cross-spawn": "^7.1.0",

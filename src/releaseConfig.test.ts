@@ -44,12 +44,13 @@ test('the release plugins include the npm publisher', () => {
   expect(readNpmPluginEntry()).toBeDefined();
 });
 
-test('the configured npm publisher runs npm publish for the package', () => {
+test('the configured npm publisher does not run npm publish until NPM_TOKEN is registered', () => {
   const entry = readNpmPluginEntry();
-  if (entry === undefined) {
-    throw new Error('npm publisher is not configured in release.plugins');
+  if (entry === undefined || !isUnknownArray(entry)) {
+    throw new Error('npm publisher is not configured with options');
   }
-  const options: unknown = isUnknownArray(entry) ? entry[1] : {};
+  expect(entry[1]).toEqual({ npmPublish: false });
+  const options: unknown = entry[1];
   const workdir = mkdtempSync(join(tmpdir(), 'release-config-'));
   try {
     writeFileSync(
@@ -72,7 +73,7 @@ test('the configured npm publisher runs npm publish for the package', () => {
         stdout: new PassThrough(),
         stderr: new PassThrough(),
         nextRelease: { version: '1.0.0', channel: undefined, type: 'minor' },
-        env: { ...process.env, NPM_TOKEN: 'test-token', PATH: ${JSON.stringify(binDirectory)} + ':' + process.env.PATH },
+        env: { ...process.env, PATH: ${JSON.stringify(binDirectory)} + ':' + process.env.PATH },
         logger: { log() {}, error() {}, success() {}, warn() {} },
       });
     `;
@@ -86,8 +87,8 @@ test('the configured npm publisher runs npm publish for the package', () => {
     const npmInvocations = existsSync(invocationFile)
       ? readFileSync(invocationFile, 'utf8').split('\n')
       : [];
-    expect(npmInvocations.some((line) => line.startsWith('publish'))).toBe(
-      true,
+    expect(npmInvocations.filter((line) => line.startsWith('publish'))).toEqual(
+      [],
     );
   } finally {
     rmSync(workdir, { recursive: true, force: true });

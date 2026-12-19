@@ -39,3 +39,36 @@ test('the package main entry exists after build and exposes hello', () => {
   }
   expect(entry.hello('test')).toBe('hello test');
 }, 120000);
+
+test('npm pack ships the built entry and no source or test files', () => {
+  execFileSync('npx', ['tsc', '-p', './tsconfig.build.json'], {
+    cwd: repositoryRoot,
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  const packOutput = execFileSync('npm', ['pack', '--dry-run', '--json'], {
+    cwd: repositoryRoot,
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  const packed: unknown = JSON.parse(packOutput);
+  const packedPackage: unknown = Array.isArray(packed) ? packed[0] : undefined;
+  if (
+    typeof packedPackage !== 'object' ||
+    packedPackage === null ||
+    !('files' in packedPackage)
+  ) {
+    throw new Error('npm pack --json did not return a package');
+  }
+  const files: unknown = packedPackage.files;
+  if (!Array.isArray(files)) {
+    throw new Error('npm pack --json has no files list');
+  }
+  const paths = files.map((file: unknown) =>
+    typeof file === 'object' && file !== null && 'path' in file
+      ? String(file.path)
+      : '',
+  );
+  expect(paths).toContain('dist/index.js');
+  expect(paths.filter((path) => path.startsWith('src/'))).toEqual([]);
+}, 240000);

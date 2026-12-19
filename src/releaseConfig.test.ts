@@ -44,7 +44,7 @@ test('the release plugins include the npm publisher', () => {
   expect(readNpmPluginEntry()).toBeDefined();
 });
 
-test('the configured npm publisher does not run npm publish', () => {
+test('the configured npm publisher runs npm publish for the package', () => {
   const entry = readNpmPluginEntry();
   if (entry === undefined) {
     throw new Error('npm publisher is not configured in release.plugins');
@@ -72,7 +72,7 @@ test('the configured npm publisher does not run npm publish', () => {
         stdout: new PassThrough(),
         stderr: new PassThrough(),
         nextRelease: { version: '1.0.0', channel: undefined, type: 'minor' },
-        env: { ...process.env, PATH: ${JSON.stringify(binDirectory)} + ':' + process.env.PATH },
+        env: { ...process.env, NPM_TOKEN: 'test-token', PATH: ${JSON.stringify(binDirectory)} + ':' + process.env.PATH },
         logger: { log() {}, error() {}, success() {}, warn() {} },
       });
     `;
@@ -84,12 +84,55 @@ test('the configured npm publisher does not run npm publish', () => {
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
     const npmInvocations = existsSync(invocationFile)
-      ? readFileSync(invocationFile, 'utf8')
-          .split('\n')
-          .filter((line) => line.startsWith('publish'))
+      ? readFileSync(invocationFile, 'utf8').split('\n')
       : [];
-    expect(npmInvocations).toEqual([]);
+    expect(npmInvocations.some((line) => line.startsWith('publish'))).toBe(
+      true,
+    );
   } finally {
     rmSync(workdir, { recursive: true, force: true });
   }
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const readManifest = (): Record<string, unknown> => {
+  const manifest: unknown = JSON.parse(
+    readFileSync(join(repositoryRoot, 'package.json'), 'utf8'),
+  );
+  if (!isRecord(manifest)) {
+    throw new Error('package.json is not an object');
+  }
+  return manifest;
+};
+
+test('the package name is the repository name', () => {
+  expect(readManifest().name).toBe('eslint-plugin-readonly-type-members');
+});
+
+test('the release plugins do not push a release commit with the git plugin', () => {
+  const manifest = readManifest();
+  const release = manifest.release;
+  if (!isRecord(release) || !isUnknownArray(release.plugins)) {
+    throw new Error('package.json release.plugins is not an array');
+  }
+  expect(release.plugins).not.toContain('@semantic-release/git');
+});
+
+test('the package repository metadata points at this repository', () => {
+  const manifest = readManifest();
+  const repository = manifest.repository;
+  if (!isRecord(repository)) {
+    throw new Error('package.json repository is not an object');
+  }
+  expect(repository.url).toBe(
+    'git+https://github.com/HiromiShikata/eslint-plugin-readonly-type-members.git',
+  );
+  expect(manifest.bugs).toEqual({
+    url: 'https://github.com/HiromiShikata/eslint-plugin-readonly-type-members/issues',
+  });
+  expect(manifest.homepage).toBe(
+    'https://github.com/HiromiShikata/eslint-plugin-readonly-type-members#readme',
+  );
 });

@@ -1,8 +1,11 @@
 {
-  "name": "template-typescript",
+  "name": "eslint-plugin-readonly-type-members",
   "version": "1.0.0",
   "description": "",
   "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "prettier": "prettier --write '**/*'",
     "lint": "eslint src",
@@ -13,32 +16,26 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HiromiShikata/template-typescript.git"
+    "url": "git+https://github.com/HiromiShikata/eslint-plugin-readonly-type-members.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/HiromiShikata/template-typescript/issues"
+    "url": "https://github.com/HiromiShikata/eslint-plugin-readonly-type-members/issues"
   },
   "release": {
     "plugins": [
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",
       "@semantic-release/changelog",
-      [
-        "@semantic-release/npm",
-        {
-          "npmPublish": false
-        }
-      ],
-      "@semantic-release/git"
+      "@semantic-release/npm"
     ],
     "branches": [
       "main"
     ]
   },
-  "homepage": "https://github.com/HiromiShikata/template-typescript#readme",
+  "homepage": "https://github.com/HiromiShikata/eslint-plugin-readonly-type-members#readme",
   "overrides": {
     "handlebars": "^4.7.10",
     "cross-spawn": "^7.1.0",

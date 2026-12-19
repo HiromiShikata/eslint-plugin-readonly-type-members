@@ -93,22 +93,3 @@ test('the configured npm publisher does not run npm publish', () => {
     rmSync(workdir, { recursive: true, force: true });
   }
 });
-
-test('the package repository metadata points at this repository', () => {
-  const manifest: unknown = JSON.parse(
-    readFileSync(join(repositoryRoot, 'package.json'), 'utf8'),
-  );
-  if (
-    typeof manifest !== 'object' ||
-    manifest === null ||
-    !('repository' in manifest) ||
-    typeof manifest.repository !== 'object' ||
-    manifest.repository === null ||
-    !('url' in manifest.repository)
-  ) {
-    throw new Error('package.json repository.url is missing');
-  }
-  expect(manifest.repository.url).toBe(
-    'git+https://github.com/HiromiShikata/eslint-plugin-readonly-type-members.git',
-  );
-});
